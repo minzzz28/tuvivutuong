@@ -1,0 +1,35 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: light;
+}
+
+@theme {
+  /* Nền trang và chữ trên nền, lấy theo logo */
+  --color-dem: #10153d;
+  --color-dem-dam: #090c26;
+  --color-kem: #f5ead2;
+  --color-vang: #f0cf8a;
+  --color-vang-sang: #ffe3a6;
+
+  /* Tờ giấy: form nhập và lá số */
+  --color-giay: #f1ece3;
+  --color-muc: #2c1a10;
+  --color-mo: #6b5442;
+  --color-vien: #a8741f;
+  --color-son: #a5190f;
+
+  --color-kim: #5f646a;
+  --color-moc: #08702b;
+  --color-thuy: #111111;
+  --color-hoa: #c4120b;
+  --color-tho: #8f5000;
+
+  --font-sans: "Segoe UI", system-ui, -apple-system, Roboto, "Noto Sans", sans-serif;
+  --font-serif: "Times New Roman", "Noto Serif", serif;
+}
+
+body {
+  background: linear-gradient(var(--color-dem-dam), var(--color-dem) 40rem) var(--color-dem);
+  color: var(--color-kem);
+}

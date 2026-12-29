@@ -1,0 +1,18 @@
+{
+  "name": "tuvivutuong",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Lập lá số tử vi, luận giải và tìm lại giờ sinh",
+  "workspaces": ["client", "server", "shared"],
+  "engines": { "node": ">=22.18" },
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "build": "npm run build -w server && npm run build -w client",
+    "test": "npm test -w server",
+    "lint": "npm run lint -w client",
+    "typecheck": "npm run typecheck -w server && npm run typecheck -w client",
+    "db:up": "docker compose up -d --wait",
+    "db:down": "docker compose down",
+    "db:migrate": "npm run db:migrate -w server"
+  }
+}

@@ -1,0 +1,20 @@
+// Cấu trúc bảng. Mỗi chức năng thêm bảng của mình khi làm tới, xem docs/kien-truc.md.
+
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  moduleFormat        = "esm"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+/// Giá, số lượt, mục nào trả phí... Quản trị đổi ở đây, không viết cứng trong mã.
+model CaiDat {
+  khoa       String   @id
+  giaTri     Json     @map("gia_tri")
+  capNhatLuc DateTime @updatedAt @map("cap_nhat_luc")
+
+  @@map("cai_dat")
+}

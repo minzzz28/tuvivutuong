@@ -1,0 +1,44 @@
+# Môi trường viết mã trong container. Không dùng tệp này cho production.
+name: tuvivutuong-dev
+
+services:
+  app:
+    image: mcr.microsoft.com/devcontainers/javascript-node:24-bookworm
+    command: sleep infinity
+    init: true
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://tuvivutuong@db:5432/tuvivutuong
+      # Mã nằm trên ổ Windows thì container không nhận được báo hiệu sửa tệp, phải tự quét lại
+      THEO_DOI_BANG_QUET: "1"
+      TSC_WATCHFILE: DynamicPriorityPolling
+      TSC_WATCHDIRECTORY: RecursiveDirectoryUsingDynamicPriorityPolling
+    volumes:
+      - ..:/workspaces/tuvivutuong
+      # Thư viện trong container là bản Linux, để riêng để không ghi đè bản Windows
+      - node-modules:/workspaces/tuvivutuong/node_modules
+      - client-node-modules:/workspaces/tuvivutuong/client/node_modules
+      - client-next:/workspaces/tuvivutuong/client/.next
+
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: tuvivutuong
+      POSTGRES_DB: tuvivutuong
+      # Không cần mật khẩu vì database này chỉ container app vào được, không mở cổng ra máy
+      POSTGRES_HOST_AUTH_METHOD: trust
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tuvivutuong -d tuvivutuong"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  node-modules:
+  client-node-modules:
+  client-next:
+  db-data:

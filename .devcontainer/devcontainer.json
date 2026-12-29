@@ -1,0 +1,18 @@
+{
+  "name": "TuviVuTuong",
+  "dockerComposeFile": "docker-compose.yml",
+  "service": "app",
+  "workspaceFolder": "/workspaces/tuvivutuong",
+  "remoteUser": "node",
+  "postCreateCommand": "sudo chown node:node node_modules client/node_modules client/.next && npm ci",
+  "forwardPorts": [3000, 4000],
+  "portsAttributes": {
+    "3000": { "label": "Web", "onAutoForward": "notify" },
+    "4000": { "label": "API", "onAutoForward": "silent" }
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": ["dbaeumer.vscode-eslint", "bradlc.vscode-tailwindcss", "Prisma.prisma"]
+    }
+  }
+}

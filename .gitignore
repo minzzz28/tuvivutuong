@@ -1,0 +1,29 @@
+node_modules/
+dist/
+dist-test/
+.next/
+out/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+server/src/generated/
+
+# Khóa và mật khẩu
+.env*
+!.env.example
+
+*.log
+~$*
+.DS_Store
+.claude/settings.local.json
+
+# Chỉ giữ trên máy: dữ liệu luật, tài liệu nội bộ, lá số có ngày giờ sinh thật
+/du-lieu/
+/server/prisma/du-lieu/
+/server/test/engine/tuvivn*
+/docs/*
+!/docs/kien-truc.md
+/BAT-DAU-O-DAY.md
+CLAUDE.md
+AGENTS.md
+.claude/
