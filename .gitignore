@@ -23,6 +23,7 @@ server/src/generated/
 /server/test/engine/tuvivn*
 /docs/*
 !/docs/kien-truc.md
+!/docs/thiet-ke-du-lieu.md
 /BAT-DAU-O-DAY.md
 CLAUDE.md
 AGENTS.md
