@@ -24,6 +24,7 @@ server/src/generated/
 /docs/*
 !/docs/kien-truc.md
 !/docs/thiet-ke-du-lieu.md
+!/docs/la-so-mau.md
 /BAT-DAU-O-DAY.md
 CLAUDE.md
 AGENTS.md
