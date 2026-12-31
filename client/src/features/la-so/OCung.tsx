@@ -1,34 +1,42 @@
 import type { CungHienThi } from "@tuvivutuong/shared";
-import { TenSao } from "./TenSao";
+import { CotSao, MAU_HANH } from "./TenSao";
+
+interface Props {
+  cung: CungHienThi;
+  dangChon: boolean;
+  onChon: () => void;
+}
 
 /** Một ô trên lá số. Màn hình hẹp chỉ hiện chính tinh, chạm vào ô để xem đủ sao. */
-export function OCung({ cung, dangChon, onChon }: { cung: CungHienThi; dangChon: boolean; onChon: () => void }) {
-  const cot = (ten: "giua" | "trai" | "phai") => cung.sao.filter((s) => s.cot === ten);
-  const khong = [cung.tuan && "Tuần", cung.triet && "Triệt"].filter(Boolean).join(", ");
+export function OCung({ cung, dangChon, onChon }: Props) {
+  const ten = (
+    <span className="ten-cung">
+      {cung.ten}
+      {cung.laThan && <span className="font-normal"> (Thân)</span>}
+    </span>
+  );
   return (
     <button
       type="button"
       onClick={onChon}
       aria-pressed={dangChon}
-      className={`flex h-full min-h-28 w-full min-w-0 cursor-pointer flex-col p-1 text-left text-xs leading-snug sm:p-2 lg:text-[13px] ${dangChon ? "bg-[#fff3cf] ring-2 ring-inset ring-vien" : "bg-giay hover:bg-[#e8e0d2]"}`}
+      className={`o-cung ${dangChon ? "bg-goc" : "bg-o"}`}
     >
-      <span className="flex justify-between text-mo">
-        <span><span className="hidden sm:inline">{cung.can} </span>{cung.chi}</span>
-        <span>{cung.daiVan}</span>
+      <span className="o-cung-tren">
+        <span>
+          <span className="max-md:hidden">{cung.can[0]}.</span>{cung.chi}
+          <span className={`block max-md:hidden ${MAU_HANH[cung.hanh]}`}>{cung.duong ? "+" : "−"}{cung.hanh}</span>
+        </span>
+        <span className="max-md:hidden">{ten}</span>
+        <span className="text-right">{cung.daiVan}</span>
       </span>
-      <span className="text-center font-bold uppercase">
-        {cung.ten}
-        {cung.laThan && <span className="block text-son sm:inline"> (Thân)</span>}
+      <span className="md:hidden">{ten}</span>
+      <span className="chinh-tinh"><CotSao sao={cung.sao} cot="giua" kemHoa /></span>
+      <span className="phu-tinh">
+        <span className="min-w-0"><CotSao sao={cung.sao} cot="trai" /></span>
+        <span className="min-w-0"><CotSao sao={cung.sao} cot="phai" /></span>
       </span>
-      <span className="text-center font-bold">{cot("giua").map((s) => <TenSao key={s.ten} sao={s} />)}</span>
-      <span className="mt-1 hidden grid-cols-2 gap-x-1 md:grid">
-        <span className="min-w-0">{cot("trai").map((s) => <TenSao key={s.ten} sao={s} />)}</span>
-        <span className="min-w-0">{cot("phai").map((s) => <TenSao key={s.ten} sao={s} />)}</span>
-      </span>
-      <span className="mt-auto flex flex-wrap justify-between gap-x-1 pt-1">
-        <span className="hidden md:inline">{cung.truongSinh}</span>
-        {khong && <span className="bg-black px-1 text-white">{khong}</span>}
-      </span>
+      <span className="o-cung-duoi">{cung.truongSinh}</span>
     </button>
   );
 }
