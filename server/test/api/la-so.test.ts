@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { NestFactory } from '@nestjs/core';
 import type { INestApplication } from '@nestjs/common';
 import type { LaSoHienThi } from '@tuvivutuong/shared';
+import { MAU_1911 } from './mau-1911.ts';
 
 process.env.DATABASE_URL = ''; // .env trên máy không được ảnh hưởng tới bài kiểm tra
 
@@ -84,4 +85,59 @@ test('Chưa có database server vẫn chạy, địa chỉ lạ trả 404', asyn
   const res = await fetch(`${goc}/api/khong-co`);
   assert.equal(res.status, 404);
   assert.ok((await res.json()).thongBao);
+});
+
+test('Can chi tháng, ngày, giờ, quan hệ Mệnh Cục và lai nhân cung khớp hai lá số tuvi.vn', async () => {
+  const chung = { ngay: 1, thang: 1, nam: 1911, phut: 30 };
+  const mong: [number, string, string, string][] = [
+    [12, 'Giáp Ngọ', 'Mệnh Kim khắc Cục Mộc', 'Tử Tức'],
+    [4, 'Canh Dần', 'Cục Thổ sinh Mệnh Kim', 'Nô Bộc'],
+  ];
+  for (const [gio, canChiGio, quanHe, laiNhan] of mong) {
+    const l = await lap({ ...chung, gio });
+    assert.deepEqual([l.canChiNam, l.canChiThang, l.canChiNgay, l.canChiGio], ['Canh Tuất', 'Kỷ Sửu', 'Tân Mùi', canChiGio]);
+    assert.equal(l.quanHeMenhCuc, quanHe);
+    assert.equal(l.laiNhanCung, laiNhan);
+  }
+});
+
+test('Sinh từ 23h thì can chi ngày, giờ theo ngày hôm sau', async () => {
+  const [truoc, sau] = await Promise.all([lap({ gio: 23, phut: 30 }), lap({ ngay: 13, gio: 0, phut: 30 })]);
+  assert.deepEqual([truoc.canChiNgay, truoc.canChiGio], [sau.canChiNgay, sau.canChiGio]);
+  assert.match(truoc.canChiGio, / Tý$/);
+  assert.notEqual(truoc.canChiNgay, (await lap({ gio: 22 })).canChiNgay);
+});
+
+test('Chính tinh có dấu âm dương, sao khác thì không', async () => {
+  const sao = (await lap()).cung.flatMap(c => c.sao);
+  assert.ok(sao.every(s => (s.cot === 'giua') === (typeof s.duong === 'boolean')));
+  assert.deepEqual(['Tử Vi', 'Thiên Cơ', 'Thiên Lương', 'Phá Quân'].map(t => sao.find(s => s.ten === t)!.duong), [true, false, true, false]);
+});
+
+test('Cung, đại vận, Trường Sinh và mọi sao gốc của hai lá số khớp tuvi.vn', async t => {
+  let n = 0;
+  for (const m of MAU_1911) {
+    const l = await lap({ ngay: 1, thang: 1, nam: 1911, gio: m.gio, phut: 30 });
+    for (const c of l.cung) {
+      const [ten, daiVan, , , , trangSinh, sao] = m.o[c.chi];
+      assert.deepEqual([c.ten, c.daiVan, c.truongSinh], [ten, daiVan, trangSinh], `${m.gio}h ${c.chi}`);
+      const web = sao.split(', ').filter(s => !s.startsWith('L.')).sort(); // sao lưu thuộc phần xem hạn
+      const may = c.sao.map(s => s.the ? `${s.ten} ${s.the[0]}` : s.ten).sort();
+      assert.deepEqual(may, web, `${m.gio}h ${c.chi}`);
+      n += 3 + web.length;
+    }
+  }
+  t.diagnostic(`${n} mục khớp`);
+});
+
+test('Địa Kiếp chỉ ghi thế ở Dần, Văn Xương và Văn Khúc không ghi ở Mão, Dậu', async () => {
+  // Đủ 12 giờ sinh thì ba sao này đi qua đủ 12 cung
+  const thay: Record<string, string[]> = { 'Địa Kiếp': [], 'Văn Xương': [], 'Văn Khúc': [] };
+  for (const l of await Promise.all(Array.from({ length: 12 }, (_, i) => lap({ gio: i * 2 })))) {
+    for (const c of l.cung) for (const s of c.sao) if (s.ten in thay && !s.the) thay[s.ten].push(c.chi);
+  }
+  assert.deepEqual(thay['Văn Xương'].sort(), ['Dậu', 'Mão']);
+  assert.deepEqual(thay['Văn Khúc'].sort(), ['Dậu', 'Mão']);
+  assert.equal(thay['Địa Kiếp'].length, 11);
+  assert.equal(thay['Địa Kiếp'].includes('Dần'), false);
 });
