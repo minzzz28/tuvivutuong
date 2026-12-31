@@ -1,35 +1,81 @@
 @import "tailwindcss";
+@import "../styles/chung.css" layer(components);
+@import "../styles/o-nhap.css" layer(components);
+@import "../styles/la-so.css" layer(components);
+@import "../styles/trang-chu.css" layer(components);
 
-:root {
-  color-scheme: light;
+/* Bảng màu và phông của cả web. Quy định đầy đủ ở docs/giao-dien.md. */
+@theme static {
+  /* Nền đêm và khối nội dung */
+  --color-nen: #152346;
+  --color-mat: #1c2e5a;
+  --color-mat-2: #294179;
+
+  /* Đường nét, đề mục, nút chính */
+  --color-vang: #dcb97e;
+  --color-vang-sang: #f4deb0;
+  --color-ke: rgb(214 180 120 / 0.26);
+  --color-ke-ro: rgb(214 180 120 / 0.6);
+
+  /* Chữ thường, chữ phụ, chữ gợi ý trong ô, chữ trên nền vàng, lỗi */
+  --color-nga: #f3ebdd;
+  --color-cat: #cfc4b0;
+  --color-goi-y: #a5a294;
+  --color-muc: #23180a;
+  --color-loi: #ee9a94;
+
+  /* Lá số nền tối. Nền giấy đổi lại các màu này trong la-so.css. */
+  --color-o: #14213f;
+  --color-o-chu: #f3ebdd;
+  --color-o-mo: #cbc5b8;
+  --color-luoi: #a98a55;
+  --color-goc: #4d4027;
+
+  --color-kim: #d3d8e2;
+  --color-moc: #86d0a0;
+  --color-thuy: #94bdf8;
+  --color-hoa: #f79a86;
+  --color-tho: #e9bd68;
+
+  /* Biến --phong-* do next/font đặt trong layout.tsx */
+  --font-tua: var(--phong-tua), "Times New Roman", serif;
+  --font-chu: var(--phong-chu), system-ui, sans-serif;
+  --font-so: var(--phong-so), "Arial Narrow", sans-serif;
+  --font-but: var(--phong-but), cursive;
 }
 
-@theme {
-  /* Nền trang và chữ trên nền, lấy theo logo */
-  --color-dem: #10153d;
-  --color-dem-dam: #090c26;
-  --color-kem: #f5ead2;
-  --color-vang: #f0cf8a;
-  --color-vang-sang: #ffe3a6;
+@layer base {
+  html {
+    color-scheme: dark;
+    overflow-x: clip;
+    scroll-padding-top: 20px;
+  }
 
-  /* Tờ giấy: form nhập và lá số */
-  --color-giay: #f1ece3;
-  --color-muc: #2c1a10;
-  --color-mo: #6b5442;
-  --color-vien: #a8741f;
-  --color-son: #a5190f;
+  body {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    min-height: 100dvh;
+    overflow-x: clip;
+    background: var(--color-nen);
+    color: var(--color-nga);
+    font: 400 16px/1.6 var(--font-chu);
+    -webkit-font-smoothing: antialiased;
+  }
 
-  --color-kim: #5f646a;
-  --color-moc: #08702b;
-  --color-thuy: #111111;
-  --color-hoa: #c4120b;
-  --color-tho: #8f5000;
+  main {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+  }
 
-  --font-sans: "Segoe UI", system-ui, -apple-system, Roboto, "Noto Sans", sans-serif;
-  --font-serif: "Times New Roman", "Noto Serif", serif;
-}
+  button {
+    cursor: pointer;
+  }
 
-body {
-  background: linear-gradient(var(--color-dem-dam), var(--color-dem) 40rem) var(--color-dem);
-  color: var(--color-kem);
+  :focus-visible {
+    outline: 2px solid var(--color-vang-sang);
+    outline-offset: 3px;
+  }
 }

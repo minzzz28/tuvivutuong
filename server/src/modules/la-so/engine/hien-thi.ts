@@ -1,6 +1,7 @@
 // Dữ liệu và phép tính phục vụ vẽ lá số kiểu truyền thống: hành của sao, cột trái/phải, can của cung, chủ mệnh...
-import { CAN, CHI, TEN_CUNG, chuKy60, mod, tuHoa, type LaSo } from './an-sao.ts';
+import { CAN, CHI, TEN_CUNG, chuKy60, mod, tuHoa, type LaSo, type Sao } from './an-sao.ts';
 import { soNgay, type NgayDuong } from './am-lich.ts';
+import type { The } from './mieu-ham.ts';
 
 export type Hanh = 'Kim' | 'Mộc' | 'Thủy' | 'Hỏa' | 'Thổ';
 export interface KieuSao { hanh: Hanh; cot: 'giua' | 'trai' | 'phai'; dam: boolean; duong?: boolean }
@@ -25,6 +26,10 @@ for (const [hanh, s] of Object.entries(BANG_SAO)) s.split(' | ').forEach((ds, i)
 /** Kiểu hiển thị của sao lưu lấy theo sao gốc. */
 export const kieuSao = (ten: string): KieuSao | undefined => KIEU[ten.replace(/^Lưu (?!Hà)/, '')];
 
+/** Những cung mà lá mẫu không ghi thế của sao (0 = Tý). Bộ tính vẫn giữ thế, vì luật hạn có xét Địa Kiếp hãm. */
+const KHONG_GHI_THE: Record<string, number[]> = { 'Địa Kiếp': [0, 1, 3, 4, 5, 6, 7, 8, 9, 10, 11], 'Văn Xương': [3, 9], 'Văn Khúc': [3, 9] };
+export const theGhi = (s: Sao, cung: number): The | undefined => KHONG_GHI_THE[s.ten]?.includes(cung) ? undefined : s.the;
+
 export const HANH_CUNG: Hanh[] = ['Thủy', 'Thổ', 'Mộc', 'Mộc', 'Thổ', 'Hỏa', 'Hỏa', 'Thổ', 'Kim', 'Kim', 'Thổ', 'Thủy'];
 export const TEN_NGAN = ['MỆNH', 'PHỤ', 'PHÚC', 'ĐIỀN', 'QUAN', 'NÔ', 'DI', 'TẬT', 'TÀI', 'TỬ', 'PHỐI', 'HUYNH'];
 
@@ -38,8 +43,8 @@ const CHU_MENH = theoChi('Tham Lang, Cự Môn, Lộc Tồn, Văn Khúc, Liêm T
 const CHU_THAN = theoChi('Linh Tinh, Thiên Tướng, Thiên Lương, Thiên Đồng, Văn Xương, Thiên Cơ, Hỏa Tinh, Thiên Tướng, Thiên Lương, Thiên Đồng, Văn Xương, Thiên Cơ');
 export const chuMenh = (l: LaSo) => CHU_MENH[l.chi];
 export const chuThan = (l: LaSo) => CHU_THAN[l.chi];
-/** Cung có can trùng can năm sinh, không tính cung Tý và Sửu. */
-export const laiNhanCung = (l: LaSo) => TEN_CUNG[mod([2, 3, 4, 5, 6, 7, 8, 9, 10, 11].find(c => canCung(l, c) === l.can)! - l.menh)];
+/** Cung có can trùng can năm sinh. Tuổi Tân, Nhâm có hai cung như vậy (Sửu và Mão, Tý và Dần) thì lấy Sửu, Tý, là cung lá mẫu hay ghi hơn. */
+export const laiNhanCung = (l: LaSo) => TEN_CUNG[mod(CHI.findIndex((_, c) => canCung(l, c) === l.can) - l.menh)];
 
 const ghep = (can: number, chi: number) => `${CAN[mod(can, 10)]} ${CHI[mod(chi)]}`;
 export const canChiThang = (canNam: number, thang: number) => ghep(canNam * 2 + thang + 1, thang + 1);

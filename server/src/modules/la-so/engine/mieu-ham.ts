@@ -1,4 +1,4 @@
-// Thế đứng của sao. Chuỗi 12 ký tự ứng với Tý..Hợi.
+// Thế đứng của sao. Chuỗi 12 ký tự ứng với Tý..Hợi, dấu - là không có thế hoặc sao không tới cung đó.
 export type The = 'Miếu' | 'Vượng' | 'Đắc' | 'Bình' | 'Hãm';
 const TEN: Record<string, The> = { M: 'Miếu', V: 'Vượng', D: 'Đắc', B: 'Bình', H: 'Hãm' };
 
@@ -29,7 +29,8 @@ export const BANG_HI_DI: Record<string, string> = {
   'Đà La':      'HDHHDHHDHHDH', // tr.227
 };
 /** Bảng theo "Tử vi hàm số" (Nguyễn Phát Lộc), phần ý nghĩa chính tinh. 42 ô có trên ba lá số tuvi.vn đều khớp.
- *  Ba chỗ in nhầm đã sửa: Thiên Lương hãm ở "Tý" là Tỵ, Vũ Khúc đắc ở "Dần" là Dậu, "Mạo" là Mão. Phụ tinh dùng chung bảng Hi Di. */
+ *  Ba chỗ in nhầm đã sửa: Thiên Lương hãm ở "Tý" là Tỵ, Vũ Khúc đắc ở "Dần" là Dậu, "Mạo" là Mão. Phụ tinh dùng chung bảng Hi Di,
+ *  riêng sáu sao cuối theo tuvi.vn, đối chiếu 114 lá. */
 export const BANG_PHO_BIEN: Record<string, string> = {
   ...BANG_HI_DI,
   //             TSDMTTNMTDTH
@@ -47,6 +48,12 @@ export const BANG_PHO_BIEN: Record<string, string> = {
   'Thiên Lương':'VDVVMHMDVHMH', // tr.125-126
   'Thất Sát':   'MDMHHVMDMHHV', // tr.113
   'Phá Quân':   'MVHHDHMVHHDH', // tr.94
+  'Lộc Tồn':    'M-MM--M-BB--',
+  'Thiên Mã':   '--D--D--H--H',
+  'Thiên Hình': 'HHDDHHHHDDHH',
+  'Thiên Khốc': 'D-HDHHDDHDHH',
+  'Thiên Hư':   'HHHHHDHHDHHD',
+  'Thiên Riêu': 'HHDDHHHHHDDH',
 };
 export type BangThe = 'phoBien' | 'hiDi';
 export const theDung = (sao: string, cung: number, bang: BangThe = 'phoBien'): The | undefined => { const b = (bang === 'hiDi' ? BANG_HI_DI : BANG_PHO_BIEN)[sao]; return b ? TEN[b[cung]] : undefined; };

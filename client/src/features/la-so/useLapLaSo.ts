@@ -1,32 +1,32 @@
 "use client";
 
-import { useRef, useState } from "react";
-import type { LaSoHienThi, YeuCauLapLaSo } from "@tuvivutuong/shared";
+import { useRouter } from "next/navigation";
+import { useState, type FormEvent } from "react";
 import { lapLaSo } from "@/services/la-so.service";
+import { docForm } from "./docForm";
+import { useLaSo } from "./LaSoContext";
 
-/** Gọi API lập lá số và giữ kết quả, lỗi, trạng thái đang chờ. */
+/** Gửi form lên API rồi mở trang lá số. Giữ trạng thái đang chờ và câu báo lỗi cho form. */
 export function useLapLaSo() {
-  const [ketQua, setKetQua] = useState<{ laSo: LaSoHienThi; hoTen: string } | null>(null);
+  const { setDaLap } = useLaSo();
+  const router = useRouter();
   const [loi, setLoi] = useState<string | null>(null);
   const [dangCho, setDangCho] = useState(false);
-  const lanGoi = useRef(0);
 
-  /** Họ tên chỉ để hiện trên lá số, không gửi lên server. */
-  async function lap(yeuCau: YeuCauLapLaSo, hoTen: string) {
-    const lan = ++lanGoi.current;
+  async function gui(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const { yeuCau, hoTen } = docForm(e.currentTarget);
     setDangCho(true);
     setLoi(null);
     try {
-      const laSo = await lapLaSo(yeuCau);
-      if (lan === lanGoi.current) setKetQua({ laSo, hoTen });
+      setDaLap({ laSo: await lapLaSo(yeuCau), hoTen, yeuCau });
+      router.push("/la-so");
     } catch (e) {
-      if (lan !== lanGoi.current) return;
-      setKetQua(null); // không để lá số cũ nằm cạnh thông báo lỗi của ngày sinh mới
       setLoi(e instanceof Error ? e.message : "Có lỗi xảy ra, vui lòng thử lại.");
     } finally {
-      if (lan === lanGoi.current) setDangCho(false);
+      setDangCho(false);
     }
   }
 
-  return { ketQua, loi, dangCho, lap };
+  return { gui, loi, dangCho };
 }

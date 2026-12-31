@@ -1,9 +1,9 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import type { CungHienThi, LaSoHienThi, SaoHienThi, YeuCauLapLaSo } from '@tuvivutuong/shared';
-import { amSangDuong, soNgay, thangNhuan, tuSoNgay, type NgayDuong } from './engine/am-lich.ts';
-import { CAN, CHI, canChiNam, lapLaSo, tuNgayDuong, type Cung, type LaSo, type Sao } from './engine/an-sao.ts';
+import { amSangDuong, duongSangAm, soNgay, thangNhuan, tuSoNgay, type NgayDuong } from './engine/am-lich.ts';
+import { CAN, CHI, canChiNam, canChiNgay, lapLaSo, tuNgayDuong, type Cung, type LaSo, type Sao } from './engine/an-sao.ts';
 import { gioChuan, lechGio } from './engine/gio-chuan.ts';
-import { canCung, chuMenh, chuThan, kieuSao } from './engine/hien-thi.ts';
+import { HANH_CUNG, canChiGio, canChiThang, canCung, chuMenh, chuThan, kieuSao, laiNhanCung, quanHeMenhCuc, theGhi } from './engine/hien-thi.ts';
 
 const hai = (n: number) => String(n).padStart(2, '0');
 const vietNgay = (d: { ngay: number; thang: number; nam: number }) => `${d.ngay}/${d.thang}/${d.nam}`;
@@ -16,16 +16,22 @@ export class LaSoService {
     const chuan = gioChuan(ngaySinh, yeuCau.gio, yeuCau.phut, yeuCau.muiGio - 7);
     const laSo = lapLaSo(tuNgayDuong(chuan.ngay, chuan.gio, yeuCau.gioiTinh));
     const am = laSo.dauVao.am;
+    const ngayAnSao = amSangDuong(am); // sinh từ 23h thì là ngày hôm sau
     return {
       ngayDuong: vietNgay(ngaySinh),
       ngayAm: vietNgay(am) + (am.nhuan ? ' (tháng nhuận)' : ''),
       gioSinh: `${hai(yeuCau.gio)}:${hai(yeuCau.phut)}, giờ ${CHI[chuan.chi]}`,
       canChiNam: canChiNam(am.nam),
+      canChiThang: canChiThang(laSo.can, am.thang),
+      canChiNgay: canChiNgay(ngayAnSao),
+      canChiGio: canChiGio(ngayAnSao, chuan.chi),
       amDuong: `${laSo.can % 2 ? 'Âm' : 'Dương'} ${yeuCau.gioiTinh === 'nam' ? 'Nam' : 'Nữ'}`,
       banMenh: laSo.napAm,
       cuc: laSo.cuc.ten,
+      quanHeMenhCuc: quanHeMenhCuc(laSo),
       chuMenh: chuMenh(laSo),
       chuThan: chuThan(laSo),
+      laiNhanCung: laiNhanCung(laSo),
       cung: laSo.cung.map(c => this.cung(laSo, c)),
       luuY: this.luuY(ngaySinh, yeuCau.muiGio, chuan),
     };
@@ -51,6 +57,8 @@ export class LaSoService {
       viTri: c.chi,
       chi: CHI[c.chi],
       can: CAN[canCung(laSo, c.chi)],
+      hanh: HANH_CUNG[c.chi],
+      duong: c.chi % 2 === 0,
       ten: c.ten,
       laMenh: c.chi === laSo.menh,
       laThan: c.laThan,
@@ -58,14 +66,26 @@ export class LaSoService {
       triet: c.triet,
       daiVan: c.daiVan,
       truongSinh: c.sao.find(s => s.nhom === 'truongSinh')!.ten,
-      sao: c.sao.filter(s => s.nhom !== 'truongSinh').map(s => this.sao(s)),
+      sao: this.danhSachSao(c),
     };
   }
 
-  private sao(s: Sao): SaoHienThi {
-    const kieu = kieuSao(s.ten);
-    if (!kieu) throw new Error(`Chưa có kiểu hiển thị cho sao ${s.ten}`);
-    return { ten: s.ten, hanh: kieu.hanh, cot: kieu.cot, dam: kieu.dam, the: s.the, hoa: s.hoa };
+  /** Thứ tự trong ô: chính tinh, sao in đậm, hóa, rồi các sao còn lại. */
+  private danhSachSao(c: Cung): SaoHienThi[] {
+    const goc = c.sao.filter(s => s.nhom !== 'truongSinh').map(s => this.sao(s, c.chi));
+    const chinh = goc.filter(s => s.cot === 'giua'), phu = goc.filter(s => s.cot !== 'giua');
+    const hoa = c.sao.flatMap(s => s.hoa ? [this.saoTheoTen(`Hóa ${s.hoa}`)] : []);
+    return [...chinh, ...phu.filter(s => s.dam), ...hoa, ...phu.filter(s => !s.dam)];
+  }
+
+  private sao(s: Sao, cung: number): SaoHienThi {
+    return { ...this.saoTheoTen(s.ten), the: theGhi(s, cung), hoa: s.hoa };
+  }
+
+  private saoTheoTen(ten: string): SaoHienThi {
+    const kieu = kieuSao(ten);
+    if (!kieu) throw new Error(`Chưa có kiểu hiển thị cho sao ${ten}`);
+    return { ten, hanh: kieu.hanh, cot: kieu.cot, dam: kieu.dam, duong: kieu.duong };
   }
 
   private luuY(ngay: NgayDuong, muiGio: number, chuan: { ngay: NgayDuong; gio: number; phut: number }): string[] {

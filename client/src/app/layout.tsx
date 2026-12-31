@@ -1,8 +1,16 @@
 import type { Metadata } from "next";
-import Image from "next/image";
+import { Be_Vietnam_Pro, Charm, Noto_Serif_Display, Roboto_Condensed } from "next/font/google";
 import Link from "next/link";
-import logo from "@/assets/logo.webp";
+import { MenuChinh } from "@/components/MenuChinh";
+import { TenWeb } from "@/components/TenWeb";
+import { LaSoProvider } from "@/features/la-so/LaSoContext";
 import "./globals.css";
+
+// Phông tải về lúc build và nằm cùng web, trình duyệt của người dùng không gọi sang Google.
+const tua = Noto_Serif_Display({ subsets: ["vietnamese", "latin"], variable: "--phong-tua" });
+const chu = Be_Vietnam_Pro({ subsets: ["vietnamese", "latin"], weight: ["400", "500", "600", "700"], variable: "--phong-chu" });
+const so = Roboto_Condensed({ subsets: ["vietnamese", "latin"], variable: "--phong-so", preload: false });
+const but = Charm({ subsets: ["vietnamese", "latin"], weight: "700", variable: "--phong-but", preload: false });
 
 export const metadata: Metadata = {
   title: { default: "TuviVuTuong", template: "%s | TuviVuTuong" },
@@ -11,20 +19,26 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="vi">
-      <body className="flex min-h-dvh flex-col font-sans antialiased">
-        <header className="border-b border-vang/30 bg-dem-dam text-vang">
-          <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-2">
-            <Link href="/" className="flex items-center gap-3 font-serif text-xl font-bold">
-              <Image src={logo} alt="" sizes="64px" className="size-16 rounded-full" />
-              TuviVuTuong
-            </Link>
-            <Link href="/lap-la-so" className="py-1 underline-offset-4 hover:underline">Lập lá số</Link>
+    <html lang="vi" className={`${tua.variable} ${chu.variable} ${so.variable} ${but.variable}`}>
+      <body>
+        <header className="border-b border-ke bg-[rgb(9_15_32/.55)]">
+          <div className="rong flex min-h-22 items-center gap-4 py-2">
+            <TenWeb />
+            <MenuChinh />
           </div>
         </header>
-        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">{children}</main>
-        <footer className="border-t border-vang/30 px-4 py-4 text-center text-sm text-kem/80">
-          Nội dung chỉ mang tính tham khảo.
+        <LaSoProvider>
+          <main>{children}</main>
+        </LaSoProvider>
+        <footer className="border-t border-ke text-[15px] text-cat">
+          <div className="rong flex flex-wrap items-center gap-x-10 gap-y-3 pt-8 pb-4">
+            <div className="mr-auto">
+              <TenWeb />
+              <p className="mt-2">Lập lá số tử vi 12 cung từ ngày giờ sinh.</p>
+            </div>
+            <Link href="/lap-la-so" className="py-2 hover:text-vang-sang">Lập lá số</Link>
+          </div>
+          <p className="px-4 pb-6 text-center">Nội dung chỉ mang tính tham khảo.</p>
         </footer>
       </body>
     </html>

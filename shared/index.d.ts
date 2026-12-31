@@ -23,7 +23,10 @@ export interface SaoHienThi {
   hanh: Hanh;
   cot: 'giua' | 'trai' | 'phai';
   dam: boolean;
+  /** Chỉ chính tinh có: true là dương (+), false là âm (-). */
+  duong?: boolean;
   the?: The;
+  /** Hóa đi kèm sao này. Mỗi hóa cũng có một dòng riêng trong danh sách sao. */
   hoa?: 'Lộc' | 'Quyền' | 'Khoa' | 'Kỵ';
 }
 
@@ -32,6 +35,8 @@ export interface CungHienThi {
   viTri: number;
   chi: string;
   can: string;
+  hanh: Hanh;
+  duong: boolean;
   ten: string;
   laMenh: boolean;
   laThan: boolean;
@@ -49,11 +54,16 @@ export interface LaSoHienThi {
   ngayAm: string;
   gioSinh: string;
   canChiNam: string;
+  canChiThang: string;
+  canChiNgay: string;
+  canChiGio: string;
   amDuong: string;
   banMenh: string;
   cuc: string;
+  quanHeMenhCuc: string;
   chuMenh: string;
   chuThan: string;
+  laiNhanCung: string;
   cung: CungHienThi[];
   luuY: string[];
 }
