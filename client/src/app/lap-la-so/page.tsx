@@ -1,8 +1,14 @@
 import type { Metadata } from "next";
-import { LapLaSo } from "@/features/la-so/LapLaSo";
+import { CanhNen } from "@/components/CanhNen";
+import { FormNgaySinh } from "@/features/la-so/FormNgaySinh";
 
 export const metadata: Metadata = { title: "Lập lá số" };
 
 export default function TrangLapLaSo() {
-  return <LapLaSo />;
+  return (
+    <>
+      <CanhNen kieu="sao" />
+      <FormNgaySinh />
+    </>
+  );
 }

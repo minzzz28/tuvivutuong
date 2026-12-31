@@ -1,93 +1,55 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import type { YeuCauLapLaSo } from "@tuvivutuong/shared";
-import { NutTron, OChon, OChu, OSo } from "@/components/ONhap";
+import { DaiO, OChu } from "@/components/ONhap";
+import { ThongBaoLoi } from "@/components/ThongBaoLoi";
+import { ConDau, DaiHoaVan } from "./ConDau";
+import { docForm } from "./docForm";
+import { cauGio, gioDiaChi } from "./gioSinh";
+import { useLaSo } from "./LaSoContext";
+import { NhomGioiTinh, NhomGioSinh, NhomNgaySinh } from "./NhomNgayGio";
+import { TrongDong } from "./TrongDong";
+import { useLapLaSo } from "./useLapLaSo";
 
-const day = (tu: number, den: number) => Array.from({ length: den - tu + 1 }, (_, i) => tu + i);
+type Gio = { gio: number; phut: number; muiGio: number };
 
-export function FormNgaySinh({ dangCho, onLap }: { dangCho: boolean; onLap: (yeuCau: YeuCauLapLaSo, hoTen: string) => void }) {
-  const [lich, setLich] = useState<"duong" | "am">("duong");
+/** Form đầy đủ, nằm trên trống đồng mờ. Chọn giờ sinh thì chi của giờ đó sáng lên trên trống. */
+export function FormNgaySinh() {
+  const { daLap } = useLaSo();
+  const cu = daLap?.yeuCau;
+  const { gui, loi, dangCho } = useLapLaSo();
+  const [gio, setGio] = useState<Gio | null>(cu ?? null);
+  const chi = gio && gioDiaChi(gio.gio, gio.phut, gio.muiGio);
 
-  function gui(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    const f = new FormData(e.currentTarget);
-    const so = (ten: string) => Number(f.get(ten));
-    onLap({
-      lich,
-      ngay: so("ngay"),
-      thang: so("thang"),
-      nam: so("nam"),
-      nhuan: f.get("nhuan") === "on",
-      gio: so("gio"),
-      phut: so("phut"),
-      muiGio: so("muiGio") as YeuCauLapLaSo["muiGio"],
-      gioiTinh: f.get("gioiTinh") as YeuCauLapLaSo["gioiTinh"],
-    }, String(f.get("hoTen") ?? "").trim());
+  function docGio(e: FormEvent<HTMLFormElement>) {
+    const daChon = new FormData(e.currentTarget).has("gio"); // ô còn ở dòng "Chọn" thì không có trong FormData
+    setGio(daChon ? docForm(e.currentTarget).yeuCau : null);
   }
 
   return (
-    <form onSubmit={gui} className="mx-auto grid w-full max-w-xl gap-4 rounded border-2 border-vang bg-giay p-4 text-muc sm:p-6">
-      <label className="block">
-        <span className="mb-1 block font-semibold">Họ và tên</span>
-        <OChu name="hoTen" maxLength={40} autoComplete="off" placeholder="Không bắt buộc" />
-      </label>
+    <section className="nen-trong-dong">
+      <TrongDong chiSang={chi} dangCho={dangCho} />
+      <div className="rong">
+        <form onSubmit={gui} onChange={docGio} className="khung-form">
+          <ConDau />
+          <div className="col-span-full text-center">
+            <h1 className="tua text-[31px] text-vang-sang md:text-[46px]">Lập lá số tử vi</h1>
+            <DaiHoaVan />
+          </div>
 
-      <fieldset>
-        <legend className="mb-1 font-semibold">Ngày sinh</legend>
-        <div className="grid grid-cols-3 gap-2">
-          <OChon name="ngay" aria-label="Ngày" required defaultValue="">
-            <option value="" disabled>Ngày</option>
-            {day(1, lich === "am" ? 30 : 31).map((n) => <option key={n} value={n}>{n}</option>)}
-          </OChon>
-          <OChon name="thang" aria-label="Tháng" required defaultValue="">
-            <option value="" disabled>Tháng</option>
-            {day(1, 12).map((n) => <option key={n} value={n}>Tháng {n}</option>)}
-          </OChon>
-          <OSo name="nam" aria-label="Năm sinh" placeholder="Năm" min={1901} max={2099} required />
-        </div>
-        <div className="mt-1 flex flex-wrap gap-x-6">
-          <NutTron name="lich" nhan="Lịch dương" checked={lich === "duong"} onChange={() => setLich("duong")} />
-          <NutTron name="lich" nhan="Lịch âm" checked={lich === "am"} onChange={() => setLich("am")} />
-          {lich === "am" && (
-            <label className="flex min-h-10 cursor-pointer items-center gap-2">
-              <input type="checkbox" name="nhuan" className="size-5 accent-dem" />
-              Tháng nhuận
-            </label>
-          )}
-        </div>
-      </fieldset>
+          <div className="col-span-full">
+            <DaiO>
+              <OChu nhan="Họ và tên" name="hoTen" maxLength={40} autoComplete="off" placeholder="Không bắt buộc" defaultValue={daLap?.hoTen} />
+            </DaiO>
+          </div>
+          <NhomNgaySinh cu={cu} />
+          <NhomGioSinh cu={cu} duoi={gio && chi !== null && <p aria-live="polite" className="duoi-dai">{cauGio(chi, gio.muiGio)}</p>} />
+          <NhomGioiTinh cu={cu} />
 
-      <fieldset>
-        <legend className="mb-1 font-semibold">Giờ sinh</legend>
-        <div className="grid grid-cols-3 gap-2">
-          <OChon name="gio" aria-label="Giờ" required defaultValue="">
-            <option value="" disabled>Giờ</option>
-            {day(0, 23).map((n) => <option key={n} value={n}>{n} giờ</option>)}
-          </OChon>
-          <OChon name="phut" aria-label="Phút" defaultValue={0}>
-            {day(0, 59).map((n) => <option key={n} value={n}>{n} phút</option>)}
-          </OChon>
-          <OChon name="muiGio" aria-label="Múi giờ" defaultValue={7}>
-            {[7, 8, 9].map((n) => <option key={n} value={n}>GMT+{n}</option>)}
-          </OChon>
-        </div>
-      </fieldset>
-
-      <fieldset>
-        <legend className="font-semibold">Giới tính</legend>
-        <div className="flex gap-x-6">
-          <NutTron name="gioiTinh" value="nam" nhan="Nam" required />
-          <NutTron name="gioiTinh" value="nu" nhan="Nữ" required />
-        </div>
-      </fieldset>
-
-      <button
-        disabled={dangCho}
-        className="h-12 cursor-pointer rounded bg-dem text-lg font-semibold text-vang hover:bg-dem-dam disabled:cursor-wait disabled:opacity-60"
-      >
-        {dangCho ? "Đang lập…" : "Lập lá số"}
-      </button>
-    </form>
+          {loi && <div className="col-span-full"><ThongBaoLoi>{loi}</ThongBaoLoi></div>}
+          <button disabled={dangCho} className="nut nut-vang nut-form">{dangCho ? "Đang an sao…" : "Lập lá số"}</button>
+        </form>
+      </div>
+    </section>
   );
 }
