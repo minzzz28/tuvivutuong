@@ -28,14 +28,18 @@ export interface Phai {
   nguyetVan: 'tieuVan' | 'thaiTue';
   /** Lưu Hà của tuổi Canh và Tân: Hi Di tr.54 ghi Mão, Thìn; tuvi.vn ghi Thìn, Mão. */
   luuHa: 'maoThin' | 'thinMao';
+  /** Văn Tinh của tuổi Nhâm: Hi Di ghi Dần (Lộc Tồn đếm tới 4 như chín can kia); tuvi.vn ghi Dậu. */
+  vanTinhNham: 'dan' | 'dau';
+  /** Thiên Hỉ của tuổi Thìn: đối cung Hồng Loan (Tỵ) như mọi tuổi khác, hay ở Tý như tuvi.vn. */
+  thienHiThin: 'doiCung' | 'cungTy';
   /** Bảng miếu, vượng, đắc, bình, hãm của 14 chính tinh. */
   mieuHam: BangThe;
   /** Sinh từ 23h tới 0h tính sang ngày hôm sau (23) hay vẫn ngày cũ (0). */
   doiNgay: 0 | 23;
 }
-export const HI_DI: Phai = { kinhDa: 'lucSi', truongSinh: 'tuSinh', hoaCanh: 'dongAm', tieuVan: 'amDuong', nguyetVan: 'tieuVan', luuHa: 'maoThin', mieuHam: 'hiDi', doiNgay: 0 };
-/** Cách dùng mặc định. Đã đối chiếu với ba lá số trên tuvi.vn (test/tuvivn.test.ts). */
-export const PHO_BIEN: Phai = { ...HI_DI, kinhDa: 'locTon', tieuVan: 'namNu', hoaCanh: 'amDong', luuHa: 'thinMao', mieuHam: 'phoBien', doiNgay: 23 };
+export const HI_DI: Phai = { kinhDa: 'lucSi', truongSinh: 'tuSinh', hoaCanh: 'dongAm', tieuVan: 'amDuong', nguyetVan: 'tieuVan', luuHa: 'maoThin', vanTinhNham: 'dan', thienHiThin: 'doiCung', mieuHam: 'hiDi', doiNgay: 0 };
+/** Cách dùng mặc định. Đã đối chiếu với các lá số trên tuvi.vn (test/tuvivn.test.ts). */
+export const PHO_BIEN: Phai = { ...HI_DI, kinhDa: 'locTon', tieuVan: 'namNu', hoaCanh: 'amDong', luuHa: 'thinMao', vanTinhNham: 'dau', thienHiThin: 'cungTy', mieuHam: 'phoBien', doiNgay: 23 };
 
 export interface DauVao {
   gioiTinh: GioiTinh;
@@ -134,7 +138,7 @@ export function lapLaSo(dauVao: DauVao, phai: Phai = PHO_BIEN): LaSo {
   const lt = LOC_TON[can], kd = phai.kinhDa === 'lucSi' ? s : 1;
   dat('can', 'Lộc Tồn', lt); dat('can', 'Kình Dương', lt + kd); dat('can', 'Đà La', lt - kd);
   dat('can', 'Thiên Khôi', KHOI[can]); dat('can', 'Thiên Việt', VIET[can]);
-  dat('can', 'Văn Tinh', lt + 3); dat('can', 'Đường Phù', lt + 5); dat('can', 'Quốc Ấn', lt - 4);
+  dat('can', 'Văn Tinh', phai.vanTinhNham === 'dau' && can === 8 ? 9 : lt + 3); dat('can', 'Đường Phù', lt + 5); dat('can', 'Quốc Ấn', lt - 4);
   dat('can', 'Lưu Hà', phai.luuHa === 'thinMao' && (can === 6 || can === 7) ? 10 - can : LUU_HA[can]); dat('can', 'Thiên Trù', THIEN_TRU[can]);
   dat('can', 'Thiên Quan', THIEN_QUAN[can]); dat('can', 'Thiên Phúc', THIEN_PHUC[can]);
   VONG_LOC_TON.forEach((x, i) => dat('locTon', x, lt + s * i));
@@ -144,7 +148,7 @@ export function lapLaSo(dauVao: DauVao, phai: Phai = PHO_BIEN): LaSo {
   dat('chi', 'Thiên Không', chi + 1); dat('chi', 'Thiên Đức', chi + 9); dat('chi', 'Nguyệt Đức', 5 + chi);
   dat('chi', 'Kiếp Sát', 5 - 3 * chi); dat('chi', 'Phá Toái', 5 - 4 * chi);
   dat('chi', 'Long Trì', 4 + chi); dat('chi', 'Phượng Các', 10 - chi); dat('chi', 'Giải Thần', 10 - chi);
-  dat('chi', 'Hoa Cái', 4 - 3 * chi); dat('chi', 'Hồng Loan', 3 - chi); dat('chi', 'Thiên Hỉ', 9 - chi);
+  dat('chi', 'Hoa Cái', 4 - 3 * chi); dat('chi', 'Hồng Loan', 3 - chi); dat('chi', 'Thiên Hỉ', phai.thienHiThin === 'cungTy' && chi === 4 ? 0 : 9 - chi);
   dat('chi', 'Đào Hoa', 9 - 3 * chi); dat('chi', 'Thiên Mã', 2 - 3 * chi);
   const co = [2, 5, 8, 11][Math.floor(mod(chi + 1) / 3)];
   dat('chi', 'Cô Thần', co); dat('chi', 'Quả Tú', co - 4);

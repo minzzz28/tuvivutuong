@@ -1,8 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { CHI, HI_DI, anTuVi, canChiNam, canChiNgay, lapLaSo, tuNgayDuong, viTriSao } from '../../src/modules/la-so/engine/an-sao.ts';
+import { CHI, HI_DI, PHO_BIEN, anTuVi, canChiNam, canChiNgay, lapLaSo, tuNgayDuong, viTriSao, type Phai } from '../../src/modules/la-so/engine/an-sao.ts';
 import { duongSangAm, amSangDuong, soNgay, thangNhuan, tuSoNgay } from '../../src/modules/la-so/engine/am-lich.ts';
 import { daiVan, luuDaiVan, nguyetVan, nhatVan, saoLuu, tieuVan } from '../../src/modules/la-so/engine/van-han.ts';
+import { laiNhanCung } from '../../src/modules/la-so/engine/hien-thi.ts';
+import { theDung } from '../../src/modules/la-so/engine/mieu-ham.ts';
 import { MAU } from './laso-mau.ts';
 
 const C = (s: string) => CHI.indexOf(s as never);
@@ -80,6 +82,14 @@ test('Lịch âm Việt Nam', () => {
   for (let j = soNgay({ ngay: 1, thang: 1, nam: 1900 }); j < soNgay({ ngay: 1, thang: 1, nam: 2100 }); j += 7) assert.equal(soNgay(amSangDuong(duongSangAm(tuSoNgay(j)))), j);
 });
 
+test('Hai tháng có trăng non cách nửa đêm chưa tới 30 giây bắt đầu theo tuvi.vn', () => {
+  const am = (n: number, t: number, y: number, mui = 7) => { const a = duongSangAm({ ngay: n, thang: t, nam: y }, mui); return `${a.ngay}/${a.thang}${a.nhuan ? 'n' : ''}`; };
+  assert.deepEqual([am(19, 6, 1944), am(20, 6, 1944), am(21, 6, 1944), am(16, 7, 1944), am(19, 7, 1944), am(20, 7, 1944)], ['29/4n', '30/4n', '1/5', '26/5', '29/5', '1/6']);
+  assert.deepEqual([am(6, 7, 1967), am(7, 7, 1967), am(8, 7, 1967), am(5, 8, 1967), am(6, 8, 1967)], ['29/5', '30/5', '1/6', '29/6', '1/7']);
+  assert.deepEqual([am(20, 6, 1944, 8), am(7, 7, 1967, 8)], ['30/4n', '30/5']); // múi giờ 8 không bị cộng thêm lần nữa
+  assert.deepEqual(amSangDuong({ ngay: 1, thang: 6, nam: 1967, nhuan: false }), { ngay: 8, thang: 7, nam: 1967 });
+});
+
 test('Giờ Tý và đổi ngày', () => {
   const d = { ngay: 12, thang: 5, nam: 2003 };
   assert.deepEqual([tuNgayDuong(d, 23, 'nam').am.ngay, tuNgayDuong(d, 23, 'nam').gio], [13, 0]); // mặc định: giờ Tý tính ngày âm hôm sau
@@ -99,3 +109,39 @@ test('Ràng buộc luôn đúng với mọi giờ', () => {
   }
 });
 test('Số sao đã đối chiếu', t => t.diagnostic(`${soSao} vị trí sao`));
+
+test('Thiên Hỉ đối cung Hồng Loan, riêng tuổi Thìn ở Tý theo tuvi.vn', () => {
+  // 1984 là Giáp Tý, 1988 là Mậu Thìn
+  for (const phai of [PHO_BIEN, HI_DI]) for (let i = 0; i < 12; i++) {
+    const l = lapLaSo({ gioiTinh: 'nam', gio: 0, am: { ngay: 1, thang: 1, nam: 1984 + i, nhuan: false } }, phai);
+    const doi = (viTriSao(l, 'Hồng Loan') + 6) % 12;
+    assert.equal(viTriSao(l, 'Thiên Hỉ'), phai === PHO_BIEN && i === 4 ? C('Tý') : doi, `tuổi ${CHI[i]}`);
+  }
+});
+
+test('Thế đứng của phụ tinh: có sáu sao theo tuvi.vn, bộ tính vẫn giữ thế của Địa Kiếp cho luật hạn', () => {
+  const the = (ten: string) => CHI.map((_, i) => theDung(ten, i)?.[0] ?? '-').join('');
+  assert.equal(the('Lộc Tồn'), 'M-MM--M-BB--');
+  assert.equal(the('Thiên Mã'), '--Đ--Đ--H--H');
+  assert.equal(the('Thiên Hình'), 'HHĐĐHHHHĐĐHH');
+  assert.equal(the('Thiên Khốc'), 'Đ-HĐHHĐĐHĐHH');
+  assert.equal(the('Thiên Hư'), 'HHHHHĐHHĐHHĐ');
+  assert.equal(the('Thiên Riêu'), 'HHĐĐHHHHHĐĐH');
+  assert.equal(the('Địa Kiếp'), 'HHĐHHĐHHĐHHĐ');
+});
+
+test('Văn Tinh theo can năm: tuổi Nhâm ở Dậu, theo Hi Di ở Dần', () => {
+  // 1984 là Giáp Tý, cứ thêm một năm là sang can kế
+  const vanTinh = (phai: Phai) => Array.from({ length: 10 }, (_, i) =>
+    CHI[viTriSao(lapLaSo({ gioiTinh: 'nam', gio: 0, am: { ngay: 1, thang: 1, nam: 1984 + i, nhuan: false } }, phai), 'Văn Tinh')]).join(' ');
+  assert.equal(vanTinh(PHO_BIEN), 'Tỵ Ngọ Thân Dậu Thân Dậu Hợi Tý Dậu Mão');
+  assert.equal(vanTinh(HI_DI), 'Tỵ Ngọ Thân Dậu Thân Dậu Hợi Tý Dần Mão');
+});
+
+test('Lai nhân cung tuổi Tân lấy Sửu, tuổi Nhâm lấy Tý, tám tuổi còn lại chỉ có một cung', () => {
+  const chi = 'Tuất Dậu Thân Mùi Ngọ Tỵ Thìn Sửu Tý Hợi'.split(' '); // tuổi Giáp tới Quý
+  for (let i = 0; i < 10; i++) for (const gio of [0, 5, 9]) {
+    const l = lapLaSo({ gioiTinh: 'nam', gio, am: { ngay: 10, thang: 8, nam: 1984 + i, nhuan: false } });
+    assert.equal(CHI[l.cung.findIndex(c => c.ten === laiNhanCung(l))], chi[i], `${1984 + i}`);
+  }
+});

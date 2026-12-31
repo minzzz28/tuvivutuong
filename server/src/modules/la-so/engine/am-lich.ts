@@ -56,7 +56,16 @@ function soc(k: number): number {
   return jde - deltaT(2000 + k / 12.3685);
 }
 
-const ngaySoc = (k: number, mui: number) => Math.floor(soc(k) + 0.5 + mui / 24);
+/**
+ * Hai lần trăng non lúc 23h59 giờ Việt Nam, cách nửa đêm chưa tới 30 giây, sát hơn mức chắc chắn của công thức.
+ * tuvi.vn cho tháng âm bắt đầu ngày hôm sau, dự án theo cách đó.
+ */
+const SOC_SAT_NUA_DEM = [{ ngay: 20, thang: 6, nam: 1944 }, { ngay: 7, thang: 7, nam: 1967 }].map(soNgay);
+
+function ngaySoc(k: number, mui: number): number {
+  const jd = Math.floor(soc(k) + 0.5 + mui / 24);
+  return mui === 7 && SOC_SAT_NUA_DEM.includes(jd) ? jd + 1 : jd;
+}
 
 /** Kinh độ biểu kiến của mặt trời lúc 0h địa phương ngày jd, đổi ra số trung khí 0..11. */
 function trungKhi(jd: number, mui: number): number {

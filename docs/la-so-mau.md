@@ -1,11 +1,10 @@
 # Bộ lá số mẫu
 
-15 lá số dùng để đối chiếu với bộ tính. Mỗi lá ghi nguồn và vị trí sao đúng như nguồn in.
+15 lá số dùng để kiểm tra bộ tính. Mỗi lá ghi nguồn và vị trí sao đúng như nguồn in, rồi bài kiểm tra cho máy tự lập lại và so từng sao.
 
 - Lá 1 tới 8 lấy từ sách. Lá 9 tới 15 lập trên tuvi.vn bằng ngày giờ sinh tự đặt, không phải của người thật.
 - Bảng này chỉ ghi 14 sao chính. Các sao còn lại nằm trong tệp mẫu.
-- Lá 1 tới 8 đã có bài kiểm tra tự động, chạy bằng `npm test`. Lá 9 tới 15 đã so 14 sao chính với bộ tính, khớp hết; bài kiểm tra tự động cho các lá này làm ở task "Tính lá số 12 cung".
-- Tệp mẫu nằm ở `server/test/engine/`, riêng `mau-1911.ts` ở `server/test/api/`.
+- Chạy kiểm tra: `npm test`. Tệp mẫu nằm ở `server/test/engine/`, riêng `mau-1911.ts` ở `server/test/api/`.
 
 ## Nguồn
 
@@ -50,7 +49,7 @@ Mỗi ô là cung mà sao đứng.
 
 ## Ghi chú
 
-- Hai cuốn sách và tuvi.vn an vài sao phụ khác nhau (ví dụ Kình Dương, Đà La của người âm nam). Lá 1 tới 6 được kiểm theo cách của chính cuốn sách đó. 14 sao chính không bị ảnh hưởng.
+- Hai cuốn sách và tuvi.vn an vài sao phụ khác nhau (ví dụ Kình Dương, Đà La của người âm nam). Lá 1 tới 6 được kiểm theo cách của chính cuốn sách đó, các lá còn lại theo cách mặc định của dự án. 14 sao chính không bị ảnh hưởng.
 - Nhân vật cổ ở lá 1 tới 4: năm dương lịch chỉ để có đúng can chi mà sách ghi (ví dụ Giáp Ngọ), không phải năm sinh thật.
 - Dấu – là sao sách không in trong lá đó, nên để trống, không tự điền.
 - Lá Hạng Võ có hai chỗ sách in nhầm, ghi ở `LOI_IN` trong `laso-mau.ts`.
